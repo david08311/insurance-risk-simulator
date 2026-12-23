@@ -41,10 +41,10 @@ In Excel, choose a scenario in **Executive Dashboard → C5**. Four INDEX/MATCH 
 
 ## Model
 
-For one year, let $N$ count claims and $X_i$ denote the size of claim $i$.
+The annual claim count $N$ follows a Poisson distribution with mean $\lambda$. Each claim costs $X_i$, and the annual loss $S$ is the sum of those costs.
 
 $$
-N\sim\operatorname{Poisson}(\lambda),\qquad \lambda=10{,}000(0.05)=500,\qquad S=\sum_{i=1}^{N}X_i
+\lambda = 10{,}000 \times 0.05 = 500,\qquad S = \sum_{i=1}^{N} X_i
 $$
 
 A Poisson count represents independent arrivals at a constant rate and permits multiple claims per policy. Its variance equals its mean, which can understate variability when events cluster. Each independent claim has a positive, right-skewed lognormal size. For arithmetic mean $m=5000$ and standard deviation $s=7500$, NumPy needs the parameters of the **log amounts**.
@@ -68,7 +68,7 @@ Multiplying every claim by a positive factor scales both its mean and SD, preser
 
 ## Validation
 
-Independence of count and claim sizes gives $E[S]=\lambda m$ and $\operatorname{Var}(S)=\lambda(s^2+m^2)$. The Monte Carlo standard error of the mean is $\sqrt{\operatorname{Var}(S)/n}$, or **$637.38** here.
+With independent claim counts and sizes, the expected annual loss is $E[S] = \lambda m$ and the annual loss variance is $V = \lambda(s^2 + m^2)$. For $n$ simulated years, the Monte Carlo standard error of the mean is $\sqrt{V/n}$, or **CAD 637.38** here.
 
 | Base measure | Theory | Simulation | Absolute gap | Gap / theory |
 |---|---:|---:|---:|---:|

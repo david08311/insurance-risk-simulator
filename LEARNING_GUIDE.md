@@ -26,6 +26,8 @@ Pretend ten years produced these sorted losses in CAD. We use 80% so two years f
 
 At 85%, the worst 15% of ten years is 1.5 years. Give the largest loss full weight and the second largest half weight. With the original numbers, ES is $(900 + 0.5 \times 500)/1.5$, about **$766.67**. Equal losses at the boundary are interchangeable.
 
+The Python function starts with the threshold of $500. Only the $900 year exceeds it, by $400. Spread that excess over 1.5 years and add it to the threshold. You get the same $766.67. This also explains why ES cannot fall below VaR.
+
 ## How the program fits together
 
 Read [main.py](main.py) first. It takes one row of assumptions and passes it through these steps.
@@ -69,5 +71,5 @@ Matching theoretical values checks the implementation. Real claims can cluster d
 6. **Why also report ES?** It averages those worst outcomes. Here they averaged $3.10 million, about $90,285 above the threshold.
 7. **How did you validate the code?** I checked known small samples, zero claims, repeatability, and the simulated mean and variance against independent formulas.
 8. **Why did you reuse claims across scenarios?** I wanted to isolate the stress. Scaling the same trial shows the exact inflation effect, and an independent stream adds only the extra claims for higher frequency.
-9. **What does the capital figure mean?** It is the extra amount above average claims needed to reach the worst 1% average. Individual losses can exceed it plus the mean. It is an educational benchmark.
+9. **What does the capital figure mean?** It is the extra amount above average claims needed to reach the worst 1% average. A single year's total can exceed the mean plus this buffer. It is an educational benchmark.
 10. **What would you improve first?** I would add a common event that affects multiple policies, then measure how clustering changes 99% ES at a similar average loss.

@@ -38,17 +38,16 @@ def plot_reports(base, results, folder):
     fig, ax = canvas("Annual losses in the base case", "Annual claims (CAD millions)", "Simulated years")
     millions = base / 1e6
     threshold = summary["99% VaR"] / 1e6
-    edges = np.unique(np.append(np.histogram_bin_edges(millions, bins=85), threshold))
-    _, _, bars = ax.hist(millions, bins=edges, color="#82C8C1", edgecolor="white", linewidth=0.4)
-    for bar in bars:
-        if bar.get_x() >= threshold:
-            bar.set_facecolor(RED)
+    # Keep equal bin widths and split the bar that straddles the threshold.
+    above = millions > threshold
+    ax.hist([millions[~above], millions[above]], bins=85, stacked=True,
+            color=["#82C8C1", RED], edgecolor="white", linewidth=0.4)
     ax.axvspan(threshold, millions.max(), color=RED, alpha=0.09)
     for label, color, style in [("Expected loss", NAVY, "-"), ("95% VaR", TEAL, "--"),
                                 ("99% VaR", RED, "--"), ("99% ES", RED, "-")]:
         ax.axvline(summary[label] / 1e6, color=color, linestyle=style, lw=2, label=label)
     if millions.max() > threshold:
-        ax.text((threshold + millions.max()) / 2, 0.65, "Worst 1%",
+        ax.text((threshold + millions.max()) / 2, 0.65, "Above 99% VaR",
                 transform=ax.get_xaxis_transform(), ha="center", color=RED, weight="bold")
     ax.yaxis.set_major_formatter("{x:,.0f}")
     save(fig, ax, folder / "loss_distribution.png")

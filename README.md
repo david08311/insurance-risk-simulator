@@ -6,7 +6,7 @@ How much more could annual claims cost if policyholders file more claims or each
 
 [Excel dashboard](outputs/insurance_risk_dashboard.xlsx) · [Learning guide](LEARNING_GUIDE.md) · [Full results](outputs/stress_test_results.csv)
 
-![Base case histogram with mean, VaR thresholds and the worst one percent shaded](charts/loss_distribution.png)
+![Base case histogram with mean, VaR thresholds and losses above 99% VaR shaded](charts/loss_distribution.png)
 
 ## What changed under stress?
 
@@ -20,7 +20,7 @@ The figures below come from the supplied seed-42 run. Dollar figures are rounded
 | Severe stress | 1.20 | 1.25 | 3,750,652 | 4,440,491 | 4,565,140 | 814,488 | 50.02% | 35.65% |
 | Extreme stress | 1.30 | 1.50 | 4,875,824 | 5,737,853 | 5,890,191 | 1,014,366 | 95.03% | 68.94% |
 
-Extreme stress added **$413,923** in illustrative capital. The frequency-only stress increased average losses more than 10% inflation did, yet inflation produced a slightly larger capital increase. Adding independent claims spreads the risk across more claims. Inflation makes every existing claim larger.
+Extreme stress added **$413,923** in illustrative capital. A 20% frequency increase raised mean losses by 20.02% and capital by 8.52% in this run. Under independent arrivals, annual loss variance grows in proportion to frequency, so annual standard deviation grows by only 9.54%. The exact capital change also depends on the shape of the tail. In comparison, 10% inflation scales every claim and both measures by exactly 10%.
 
 ![Mean, 99% VaR and 99% ES for all scenarios](charts/stress_comparison.png)
 
@@ -61,7 +61,7 @@ Multiplying every claim by a positive factor scales both its mean and SD, preser
 
 ## Reading the risk measures
 
-- **Expected loss** estimates the annual claims budget. The median splits trials in half. Population SD measures spread across simulated years. Minima and maxima are sample extremes.
+- **Expected loss** estimates average annual claims. The median splits trials in half. Variance and SD describe the simulated years using divisor $n$. This makes the variance estimate slightly low on average when estimating the underlying variance (0.001% at 100,000 trials). Minima and maxima are sample extremes.
 - **VaR** at confidence $p$ is the loss at ascending rank $\lceil np\rceil$, starting at 1. At 99%, at most 1% of simulated losses exceed this threshold.
 - **Expected Shortfall (ES)** averages the largest $n(1-p)$ observations, weighting the next loss by any fractional remainder. Ties fill only the required weight. With 100,000 years, 95% ES uses 5,000 years and 99% ES uses 1,000.
 - **Unexpected loss** is 99% VaR less mean ($510,158). **Illustrative capital** is 99% ES less mean ($600,443). The latter includes the severity of outcomes beyond the threshold. CSV changes are decimal fractions, with undefined changes marked `n.a.`.
@@ -76,7 +76,7 @@ With independent claim counts and sizes, the expected annual loss is $E[S] = \la
 | Variance (CAD²) | 40,625,000,000 | 40,460,504,110 | 164,495,890 | 0.4049% |
 | SD (CAD) | 201,556.44 | 201,147.97 | 408.48 | 0.2027% |
 
-The first 1,000 trials contributed only 10 observations to 99% ES. At 100,000 trials, 1,000 outcomes informed the same estimate. A single large claim has more influence in the smaller tail. The [nested samples](outputs/convergence.csv) show how estimates fluctuate.
+The mean was 0.11 standard errors above theory. That check covers the mean only. The first 1,000 trials contributed just 10 observations to 99% ES. At 100,000 trials, 1,000 outcomes informed the estimate. A single expensive year has more influence in the smaller tail. The [nested samples](outputs/convergence.csv) share observations, so their agreement alone cannot establish tail accuracy.
 
 | First years | Mean | 99% VaR | 99% ES |
 |---:|---:|---:|---:|

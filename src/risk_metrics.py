@@ -1,6 +1,6 @@
-"""Annual losses are positive CAD amounts."""
+"""Annual losses are nonnegative CAD amounts."""
 from decimal import Decimal
-from math import sqrt
+from math import ceil, sqrt
 
 import numpy as np
 import pandas as pd
@@ -16,15 +16,15 @@ def tail_metrics(losses, confidence):
     if values.size == 0 or values.ndim != 1 or not np.isfinite(values).all():
         raise ValueError("Supply a nonempty vector of finite losses.")
     ordered = np.sort(values)
-    # Decimal keeps 1% of 100,000 at exactly 1,000 observations.
-    tail_size = len(ordered) * (1 - Decimal(str(confidence)))
-    whole = int(tail_size)
-    boundary = ordered[-whole - 1]
-    total = ordered[len(ordered) - whole:].sum()
-    total += float(tail_size - whole) * boundary
-    if whole == 0:
-        return boundary, boundary
-    return boundary, total / float(tail_size)
+    # Exact decimal ranks keep the 99th percentile at rank 99,000 of 100,000.
+    position = len(ordered) * Decimal(str(confidence))
+    rank = ceil(position)
+    var = ordered[rank - 1]
+    tail_size = float(len(ordered) - position)
+    # Each tail observation contributes VaR plus its excess over VaR.
+    # A fractional observation at the boundary has zero excess.
+    excess = ordered[rank:] - var
+    return var, var + excess.sum() / tail_size
 
 
 def summarize(losses):

@@ -4,6 +4,19 @@ import numpy as np
 import pytest
 
 from src.simulation import lognormal_parameters, simulate, theoretical_moments
+from main import read_assumptions
+
+
+@pytest.mark.parametrize("row,problem", [
+    ("1,10000,0.05,5000,7500,100000,42", "one header"),
+    ("10000,0.05,5000,7500,100000", "one header"),
+    ("10000,invalid,5000,7500,100000,42", "frequency"),
+])
+def test_malformed_assumptions(tmp_path, row, problem):
+    path = tmp_path / "assumptions.csv"
+    path.write_text("policies,frequency,mean,sd,years,seed\n" + row)
+    with pytest.raises(ValueError, match=problem):
+        read_assumptions(path)
 
 
 def test_log_parameters_recover_dollar_moments():
@@ -34,9 +47,20 @@ def test_zero_frequency():
 
 
 def test_zero_claim_years_and_grouping():
-    counts, losses = simulate(10, 0.05, 50, 0, 2013, 42)
+    counts, losses = simulate(10, 0.05, 50, 25, 2013, 42)
     assert 0 < (counts == 0).sum() < len(counts)
-    np.testing.assert_allclose(losses, counts * 50)
+    # Check the batched sums against a simple year-by-year loop.
+    rng = np.random.default_rng(42)
+    expected_counts = rng.poisson(0.5, 2013)
+    np.testing.assert_array_equal(counts, expected_counts)
+    mu, sigma = lognormal_parameters(50, 25)
+    expected = [rng.lognormal(mu, sigma, size=n).sum() for n in expected_counts]
+    np.testing.assert_allclose(losses, expected)
+
+
+def test_constant_claim_cost():
+    counts, losses = simulate(10, 0.05, 5000, 0, 100, 42)
+    np.testing.assert_array_equal(losses, counts * 5000)
 
 
 def test_reproducible_nonnegative():

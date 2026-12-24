@@ -18,15 +18,19 @@ def theoretical_moments(rate, mean, sd):
 
 def simulate(policies, frequency, mean, sd, years, seed):
     """Return annual claim counts and losses. Sample severities in batches."""
-    for name, value in (("policies", policies), ("years", years), ("seed", seed)):
-        if not isinstance(value, (int, np.integer)) or value < (0 if name == "seed" else 1):
-            raise ValueError(f"Use positive integer policies and years, and a nonnegative integer seed. Check {name}.")
+    for name, value in (("policies", policies), ("years", years)):
+        if not isinstance(value, (int, np.integer)) or value < 1:
+            raise ValueError(f"{name} must be a positive integer.")
+    if not isinstance(seed, (int, np.integer)) or seed < 0:
+        raise ValueError("Seed must be a nonnegative integer.")
     if not math.isfinite(frequency) or frequency < 0:
         raise ValueError("Frequency must be finite and nonnegative.")
     mu, sigma = lognormal_parameters(mean, sd)
     rng = np.random.default_rng(seed)
     rate = policies * frequency
     counts = rng.poisson(rate, years)
+    if sd == 0:
+        return counts, counts * float(mean)
     losses = np.zeros(years)
     # Target roughly half a million individual amounts per batch.
     batch_size = max(1, min(1000, int(500_000 / max(rate, 1))))
